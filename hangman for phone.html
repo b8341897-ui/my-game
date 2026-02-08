@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Шибениця (Мобільна версія)</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        padding: 20px;
+        background: #f0f0f0;
+    }
+
+    h1 {
+        font-size: 2em;
+        margin-bottom: 20px;
+    }
+
+    .game-container {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        max-width: 500px;
+        margin: 0 auto;
+        box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+
+    .word-display {
+        font-size: 2em;
+        letter-spacing: 10px;
+        margin: 20px 0;
+    }
+
+    .input-container {
+        margin-bottom: 15px;
+    }
+
+    input[type="text"] {
+        font-size: 1.2em;
+        padding: 10px;
+        width: 80%;
+        max-width: 300px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        text-align: center;
+    }
+
+    .custom-btn {
+        background-color: #4CAF50;
+        color: white;
+        padding: 15px 20px;
+        margin: 10px auto;
+        width: 80%;
+        max-width: 300px;
+        text-align: center;
+        border-radius: 5px;
+        font-size: 1.2em;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .custom-btn:active {
+        background-color: #45a049;
+    }
+
+    @media (max-width: 600px) {
+        .word-display {
+            font-size: 1.5em;
+            letter-spacing: 5px;
+        }
+        input[type="text"], .custom-btn {
+            width: 90%;
+        }
+    }
+</style>
+</head>
+<body>
+
+<h1>Шибениця</h1>
+
+<div class="game-container">
+    <div id="wordDisplay" class="word-display"></div>
+    <div class="input-container">
+        <input type="text" id="guessInput" placeholder="Введи слово" autofocus>
+    </div>
+    <div id="submitBtn" class="custom-btn">Відгадати</div>
+</div>
+
+<script>
+const words = [
+"кіт","собака","мавпа","вовк","лисиця","ведмідь","заєць","олень","кінь","корова",
+"птах","орел","сокіл","голуб","ворон","синиця","лелека","качка","гуска","індик",
+"дерево","дуб","береза","сосна","ялина","клен","тополя","верба","каштан","яблуня",
+"вода","вогонь","повітря","земля","камінь","пісок","лід","дощ","сніг","туман",
+"ніч","день","ранок","вечір","сонце","місяць","зоря","небо","хмара","вітер",
+"страх","тиша","крик","тінь","темрява","світло","шепіт","сон","думка","памʼять",
+"гра","мир","друг","дощ","світ","ліс","гора","поле","ріка","озеро","книга","лист",
+"слово","мрія","життя","пісня","день","ночі","весна","літо","осінь","зима","хмара",
+"сонце","місяць","зоря","туман","хата","вулиця","місто","село","школа","літак"
+];
+
+let currentWord = "";
+let answerArray = [];
+
+function newGame() {
+    currentWord = words[Math.floor(Math.random() * words.length)];
+    answerArray = Array(currentWord.length).fill("_");
+
+    // Відкриваємо 1-4 літери випадково
+    let openCount = Math.min(Math.floor(Math.random() * 4) + 1, currentWord.length);
+    let opened = 0;
+    while (opened < openCount) {
+        let i = Math.floor(Math.random() * currentWord.length);
+        if (answerArray[i] === "_") {
+            answerArray[i] = currentWord[i];
+            opened++;
+        }
+    }
+    updateDisplay();
+
+    // Якщо всі літери відкриті одразу
+    if (!answerArray.includes("_")) {
+        setTimeout(() => {
+            alert(`🎉 Вгадано одразу! Слово: ${currentWord}`);
+            newGame();
+        }, 100);
+    }
+}
+
+function updateDisplay() {
+    document.getElementById("wordDisplay").textContent = answerArray.join(" ");
+    document.getElementById("guessInput").value = "";
+    document.getElementById("guessInput").focus();
+}
+
+function checkGuess() {
+    let guess = document.getElementById("guessInput").value.toLowerCase().trim();
+    if (guess.length !== currentWord.length) {
+        alert(`Слово має бути довжиною ${currentWord.length} букв.`);
+        return;
+    }
+
+    let correct = false;
+    for (let i = 0; i < currentWord.length; i++) {
+        if (currentWord[i] === guess[i] && answerArray[i] === "_") {
+            answerArray[i] = currentWord[i];
+            correct = true;
+        }
+    }
+
+    updateDisplay();
+
+    if (!answerArray.includes("_")) {
+        setTimeout(() => {
+            alert(`🎉 Вітаємо! Слово було: ${currentWord}`);
+            newGame();
+        }, 100);
+    } else if (!correct) {
+        alert("Немає правильних літер у цьому слові.");
+    }
+}
+
+// Подія для кнопки
+document.getElementById("submitBtn").addEventListener("click", checkGuess);
+
+// Enter також працює
+document.getElementById("guessInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+        checkGuess();
+    }
+});
+
+// Запуск першої гри
+newGame();
+</script>
+
+</body>
+</html>
